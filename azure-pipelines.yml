@@ -1,0 +1,38 @@
+trigger:
+  - main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  SONAR_TOKEN: $(SONAR_TOKEN)
+
+steps:
+  - task: UsePythonVersion@0
+    inputs:
+      versionSpec: '3.x'
+
+  - script: |
+      python -m pip install --upgrade pip
+      pip install -r requirements.txt
+    displayName: 'Install dependencies'
+
+  - task: SonarQubePrepare@5
+    inputs:
+      SonarQube: 'Your-SonarQube-Service-Connection'
+      scannerMode: 'CLI'
+      configMode: 'manual'
+      cliProjectKey: 'simple-python-app'
+      cliSources: '.'
+      extraProperties: |
+        sonar.python.version=3.10
+
+  - script: |
+      python -m unittest discover
+    displayName: 'Run Unit Tests'
+
+  - task: SonarQubeAnalyze@5
+
+  - task: SonarQubePublish@5
+    inputs:
+      pollingTimeoutSec: '300'
